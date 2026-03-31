@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Section 2</title>
+    </head>
+    <body style="background-color: black;">
+        <div align="center">
+            <h1 style="color: white;" id="sectionname">Section 2</h1>
+            <p style="color: white;">Access key for section 2:<input type="text" id="accesskey" value=""></p>
+            <p style="color: white;" id="code">Code:<input type="text" id="code" value=""></p>
+            <button id="go">Submit</button>
+        </div>
+        <div align="center">
+            <img src id="img">
+        </div>
+    </body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.0.0/core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script>
+        postData = {
+            t:1799235512672
+        };
+        fetch('api.json', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(postData),
+        })
+        .then(response => response.json())
+        .then(res => {
+
+        })
+        .catch((error) => {
+
+        });
+        code = input = 998244353;
+        clicked=0
+        code=code.toString(16);
+        input=code.toString(16);
+        for (let i = 0; i < 40; i++) { // decrypt("weEHuMKfU","section2section")
+            code=CryptoJS.MD5(code+code+(postData.t%2).toString()).toString();
+            postData.t=Math.floor(postData.t/2);
+        }
+        postData = {
+            t:0
+        };
+        function encrypt(str1,str2) {
+            for (;str2.length<str1.length;) {
+                str2+='0'
+            }
+            // helper: map '0'–'9','a'–'z','A'-'Z' → 0-61
+            const charToVal = ch => {
+                const code = ch.charCodeAt(0);
+                if (code >= 0x30 && code <= 0x39) // '0'–'9'
+                return code - 0x30;
+                if (code >= 0x61 && code <= 0x7A) // 'a'–'z'
+                return 10 + (code - 0x61);
+                if (code >= 0x41 && code <= 0x5A) // 'A'–'Z'
+                return 36 + (code - 0x41);
+                throw new Error("Invalid character: " + ch);
+            };
+
+            const valToChar = v => {
+                if (v >= 0 && v <= 9)    return String.fromCharCode(0x30 + v);
+                if (v >= 10 && v < 36)   return String.fromCharCode(0x61 + (v - 10));
+                if (v>=36 && v<62)       return String.fromCharCode(0x41 + (v - 36));
+                throw new Error("Value out of range: " + v);
+            };
+
+            const resultChars = [];
+            for (let i = 0; i < str1.length; i++) {
+                if (str1[i]=='.'||str2[i]=='0') {
+                    resultChars.push(str1[i]);
+                    continue;
+                }
+                const c1 = charToVal(str1[i]);
+                const c2 = charToVal(str2[i]);
+                const code = (c1+c2) % 62;
+                resultChars.push(valToChar(code));
+            }
+
+            return resultChars.join('');
+        }
+        function combine(str1,str2) {
+            for (;str2.length<str1.length;) {
+                str2+='0'
+            }
+            const charToVal = ch => {
+                const code = ch.charCodeAt(0);
+                if (code >= 0x30 && code <= 0x39) // '0'–'9'
+                return code - 0x30;
+                if (code >= 0x61 && code <= 0x7A) // 'a'–'z'
+                return 10 + (code - 0x61);
+                if (code >= 0x41 && code <= 0x5A) // 'A'–'Z'
+                return 36 + (code - 0x41);
+                throw new Error("Invalid character: " + ch);
+            };
+
+            const valToChar = v => {
+                if (v >= 0 && v <= 9)    return String.fromCharCode(0x30 + v);
+                if (v >= 10 && v < 36)   return String.fromCharCode(0x61 + (v - 10));
+                if (v>=36 && v<62)       return String.fromCharCode(0x41 + (v - 36));
+                throw new Error("Value out of range: " + v);
+            };
+
+            const resultChars = [];
+            for (let i = 0; i < str1.length; i++) {
+                const c1 = charToVal(str1[i]);
+                const c2 = charToVal(str2[i]);
+                const code = (7*c1+3*c2) % 62;
+                resultChars.push(valToChar(code));
+            }
+
+            return resultChars.join('');
+        }
+        function decrypt(str1,str2) {
+            for (;str2.length<str1.length;) {
+                str2+='0'
+            }
+            // helper: map '0'–'9','a'–'z' → 0–35
+            const charToVal = ch => {
+                const code = ch.charCodeAt(0);
+                if (code >= 0x30 && code <= 0x39) // '0'–'9'
+                return code - 0x30;
+                if (code >= 0x61 && code <= 0x7A) // 'a'–'z'
+                return 10 + (code - 0x61);
+                if (code >= 0x41 && code <= 0x5A) // 'A'–'Z'
+                return 36 + (code - 0x41);
+                throw new Error("Invalid character: " + ch);
+            };
+
+            const valToChar = v => {
+                if (v >= 0 && v <= 9)    return String.fromCharCode(0x30 + v);
+                if (v >= 10 && v < 36)   return String.fromCharCode(0x61 + (v - 10));
+                if (v>=36 && v<62)       return String.fromCharCode(0x41 + (v - 36));
+                throw new Error("Value out of range: " + v);
+            };
+
+            const resultChars = [];
+            for (let i = 0; i < str1.length; i++) {
+                if (str1[i]=='.'||str2[i]=='0') {
+                    resultChars.push(str1[i]);
+                    continue;
+                }
+                const c1 = charToVal(str1[i]);
+                const c2 = charToVal(str2[i]);
+                const code = (c1-c2+62) % 62;
+                resultChars.push(valToChar(code));
+            }
+
+            return resultChars.join('');
+        }
+        document.getElementById('go').addEventListener('click', () => {
+            alert("incorrect!");
+        });
+        document.getElementById('sectionname').addEventListener('click', () => { //TODO: change this part
+            clicked=3*clicked+4
+            input=CryptoJS.MD5(input+input+"1").toString();
+            if (input==code) {
+                fetch('api.json')
+                .then(response => response.json())
+                .then(res => {
+                    let s1=document.getElementById("accesskey").value;
+                    let t=clicked.toString(16);
+                    for (;t.length<s1.length;) {
+                        t+="0"
+                    }
+                    let combined=combine(s1,t)
+                    let link="";
+                    let ln1=res["2"].img_code,ln2=res["2"].img_name,ln3=res["2"].img_ext;
+                    if (res["2"].flag==CryptoJS.MD5(combined)) {
+                        let str=decrypt(ln1+ln2+ln3,combined);
+                        link="https://"+res["2"].img_cli+"/"+str.substring(0,ln1.length)+"/"+str.substring(ln1.length,ln1.length+ln2.length)+"."+str.substring(ln1.length+ln2.length,ln1.length+ln2.length+ln3.length);
+                    }
+                    if (link=="") {
+                        alert("incorrect!");
+                    } else {
+                        document.getElementById("img").src=link;
+                    }
+                });
+            }
+        });
+        document.getElementById('code').addEventListener('click', () => { //TODO: change this part
+            clicked=4*clicked+3
+            input=CryptoJS.MD5(input+input+"0").toString();
+            if (input==code) {
+                fetch('api.json')
+                .then(response => response.json())
+                .then(res => {
+                    let s1=document.getElementById("accesskey").value;
+                    let t=clicked.toString(16);
+                    for (;t.length<s1.length;) {
+                        t+="0"
+                    }
+                    let combined=combine(s1,t)
+                    let link="";
+                    let ln1=res["2"].img_code,ln2=res["2"].img_name,ln3=res["2"].img_ext;
+                    if (res["2"].flag==CryptoJS.MD5(combined)) {
+                        let str=decrypt(ln1+ln2+ln3,combined);
+                        link="https://"+res["2"].img_cli+"/"+str.substring(0,ln1.length)+"/"+str.substring(ln1.length,ln1.length+ln2.length)+"."+str.substring(ln1.length+ln2.length,ln1.length+ln2.length+ln3.length);
+                    }
+                    if (link=="") {
+                        alert("incorrect!");
+                    } else {
+                        document.getElementById("img").src=link;
+                    }
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>

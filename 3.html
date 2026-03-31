@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Section 3</title>
+    </head>
+    <body style="background-color: black;">
+        <div align="center">
+            <h1 style="color: white;" id="sectionname">Section 3</h1>
+            <p style="color: white;">Access key:<input type="text" id="accesskey" value=""></p>
+            <p style="color: white;">Code:<input type="text" id="code" value=""></p>
+            <button id="go">Submit</button>
+            <button id="soundtest">sound test</button>
+        </div>
+        <div align="center">
+            <img src id="img">
+        </div>
+    </body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.0.0/core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script>
+        function encrypt(str1,str2) {
+            for (;str2.length<str1.length;) {
+                str2+='0'
+            }
+            // helper: map '0'–'9','a'–'z','A'-'Z' → 0-61
+            const charToVal = ch => {
+                const code = ch.charCodeAt(0);
+                if (code >= 0x30 && code <= 0x39) // '0'–'9'
+                return code - 0x30;
+                if (code >= 0x61 && code <= 0x7A) // 'a'–'z'
+                return 10 + (code - 0x61);
+                if (code >= 0x41 && code <= 0x5A) // 'A'–'Z'
+                return 36 + (code - 0x41);
+                throw new Error("Invalid character: " + ch);
+            };
+
+            const valToChar = v => {
+                if (v >= 0 && v <= 9)    return String.fromCharCode(0x30 + v);
+                if (v >= 10 && v < 36)   return String.fromCharCode(0x61 + (v - 10));
+                if (v>=36 && v<62)       return String.fromCharCode(0x41 + (v - 36));
+                throw new Error("Value out of range: " + v);
+            };
+
+            const resultChars = [];
+            for (let i = 0; i < str1.length; i++) {
+                if (str1[i]=='.'||str2[i]=='0') {
+                    resultChars.push(str1[i]);
+                    continue;
+                }
+                const c1 = charToVal(str1[i]);
+                const c2 = charToVal(str2[i]);
+                const code = (c1+c2) % 62;
+                resultChars.push(valToChar(code));
+            }
+
+            return resultChars.join('');
+        }
+        function combine(str1,str2) {
+            for (;str2.length<str1.length;) {
+                str2+='0'
+            }
+            const charToVal = ch => {
+                const code = ch.charCodeAt(0);
+                if (code >= 0x30 && code <= 0x39) // '0'–'9'
+                return code - 0x30;
+                if (code >= 0x61 && code <= 0x7A) // 'a'–'z'
+                return 10 + (code - 0x61);
+                if (code >= 0x41 && code <= 0x5A) // 'A'–'Z'
+                return 36 + (code - 0x41);
+                throw new Error("Invalid character: " + ch);
+            };
+
+            const valToChar = v => {
+                if (v >= 0 && v <= 9)    return String.fromCharCode(0x30 + v);
+                if (v >= 10 && v < 36)   return String.fromCharCode(0x61 + (v - 10));
+                if (v>=36 && v<62)       return String.fromCharCode(0x41 + (v - 36));
+                throw new Error("Value out of range: " + v);
+            };
+
+            const resultChars = [];
+            for (let i = 0; i < str1.length; i++) {
+                const c1 = charToVal(str1[i]);
+                const c2 = charToVal(str2[i]);
+                const code = (7*c1+3*c2) % 62;
+                resultChars.push(valToChar(code));
+            }
+
+            return resultChars.join('');
+        }
+        function decrypt(str1,str2) {
+            for (;str2.length<str1.length;) {
+                str2+='0'
+            }
+            // helper: map '0'–'9','a'–'z' → 0–35
+            const charToVal = ch => {
+                const code = ch.charCodeAt(0);
+                if (code >= 0x30 && code <= 0x39) // '0'–'9'
+                return code - 0x30;
+                if (code >= 0x61 && code <= 0x7A) // 'a'–'z'
+                return 10 + (code - 0x61);
+                if (code >= 0x41 && code <= 0x5A) // 'A'–'Z'
+                return 36 + (code - 0x41);
+                throw new Error("Invalid character: " + ch);
+            };
+
+            const valToChar = v => {
+                if (v >= 0 && v <= 9)    return String.fromCharCode(0x30 + v);
+                if (v >= 10 && v < 36)   return String.fromCharCode(0x61 + (v - 10));
+                if (v>=36 && v<62)       return String.fromCharCode(0x41 + (v - 36));
+                throw new Error("Value out of range: " + v);
+            };
+
+            const resultChars = [];
+            for (let i = 0; i < str1.length; i++) {
+                if (str1[i]=='.'||str2[i]=='0') {
+                    resultChars.push(str1[i]);
+                    continue;
+                }
+                const c1 = charToVal(str1[i]);
+                const c2 = charToVal(str2[i]);
+                const code = (c1-c2+62) % 62;
+                resultChars.push(valToChar(code));
+            }
+
+            return resultChars.join('');
+        }
+        document.getElementById('go').addEventListener('click', () => {
+            fetch('api.json')
+            .then(response => response.json())
+            .then(res => {
+                let s=document.getElementById("code").value;
+                if (CryptoJS.MD5(s).toString()==res["3"].flag) {
+                    alert("correct!");
+                } else {
+                    alert("incorrect!");
+                }
+            });
+        });
+    </script>
+    <script>
+        let ctx=new AudioContext();
+        let buffer;
+        fetch("thevoices/thevoices.mp3")
+        .then(r=>r.arrayBuffer())
+        .then(d=>ctx.decodeAudioData(d))
+        .then(b=>buffer=b);
+        function thevoices(the,voices) {
+            const source=ctx.createBufferSource();
+            source.buffer=buffer;
+            source.connect(ctx.destination);
+            source.start(0,the,voices);
+        }
+        let seq=[[0.67,0.27],[13.8,1.3699999999999999],[1.35,1.46],[13.26,1.31],[1.5699999999999998,1.76],[12.06,1.49],[2.085,0.37],[12.27,1.3699999999999999],[1.15,0.25],[13.8,1.3699999999999999],[2.1500000000000004,1.36],[13.26,1.31],[1.5699999999999998,1.76],[12.06,1.49],[1.8599999999999999,0.37],[12.27,1.3699999999999999],[1.45,0.25],[13.8,1.3699999999999999],[2.1500000000000004,1.36],[13.26,1.31],[1.5699999999999998,1.76],[12.06,1.49],[1.96,0.37],[12.27,1.3699999999999999],[0.67,0.27],[13.8,1.3699999999999999],[2.05,1.36],[13.26,1.31],[2.295,1.6600000000000001],[12.06,1.49],[0.96,0.47000000000000003],[12.27,1.3699999999999999],[1.35,0.25],[13.8,1.3699999999999999],[2.45,1.284],[13.26,1.31],[2.295,1.6600000000000001],[12.06,1.49],[2.06,0.29400000000000004],[12.27,1.3699999999999999],[1.25,0.25],[13.8,1.3699999999999999],[2.05,1.36],[13.26,1.31],[2.17,1.6600000000000001],[12.06,1.49],[1.3599999999999999,0.47000000000000003],[12.27,1.3699999999999999],[0.45,0.35],[13.8,1.3699999999999999],[1.57,1.38]]
+        const charToVal = ch => {
+            const code = ch.charCodeAt(0);
+            if (code >= 0x30 && code <= 0x39) // '0'–'9'
+            return code - 0x30;
+            if (code >= 0x61 && code <= 0x7A) // 'a'–'z'
+            return 10 + (code - 0x61);
+            if (code >= 0x41 && code <= 0x5A) // 'A'–'Z'
+            return 36 + (code - 0x41);
+            throw new Error("Invalid character: " + ch);
+        };
+        let MN29iR3xuhD1jfsz=0;
+        document.getElementById('soundtest').addEventListener('click', () => {
+            if (MN29iR3xuhD1jfsz==0) {
+                let str=document.getElementById("accesskey").value;
+                for (let i=0;i<102;i++) {
+                    const c=charToVal(str[i%(str.length)]);
+                    if (i%2==0) {
+                        seq[i/2][i%2]-=3*c/100.;
+                    } else {
+                        seq[(i-1)/2][i%2]-=3*c/100.;
+                    }
+                }
+                MN29iR3xuhD1jfsz=1;
+            }
+            let totalTime=0;
+            for (let i=0;i<seq.length;i++) {
+                const [the,voices]=seq[i];
+                setTimeout(() => {
+                    thevoices(the,voices);
+                }, totalTime * 1000);
+                totalTime+=voices;
+            }
+        });
+    </script>
+
+</body>
+</html>
